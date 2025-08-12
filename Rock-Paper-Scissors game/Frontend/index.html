@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rock Paper Scissors — Fun Game!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100vh;
+    justify-content: center;
+  }
+
+  h1 {
+    font-weight: 700;
+    font-size: 3rem;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  }
+
+  .choices {
+    margin: 20px 0;
+  }
+
+  .choices button {
+    background: #fff;
+    border: none;
+    color: #764ba2;
+    font-size: 2rem;
+    margin: 0 15px;
+    padding: 15px 25px;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    transition: transform 0.2s ease, background-color 0.3s ease;
+    user-select: none;
+  }
+
+  .choices button:hover {
+    background: #764ba2;
+    color: #fff;
+    transform: scale(1.1);
+  }
+
+  #result {
+    margin-top: 30px;
+    font-size: 1.5rem;
+    min-height: 60px;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+
+  #scoreboard {
+    margin-top: 40px;
+    font-size: 1.2rem;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 15px 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    width: 320px;
+    display: flex;
+    justify-content: space-around;
+    user-select: none;
+  }
+
+  #scoreboard div {
+    text-align: center;
+  }
+
+  #scoreboard div span {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-top: 5px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Rock Paper Scissors</h1>
+
+<div class="choices">
+  <button onclick="play('rock')" title="Rock">✊</button>
+  <button onclick="play('paper')" title="Paper">✋</button>
+  <button onclick="play('scissors')" title="Scissors">✌️</button>
+</div>
+
+<div id="result">Make your move!</div>
+
+<div id="scoreboard">
+  <div>Wins <span id="wins">0</span></div>
+  <div>Losses <span id="losses">0</span></div>
+  <div>Draws <span id="draws">0</span></div>
+</div>
+
+<script>
+  let wins = 0;
+  let losses = 0;
+  let draws = 0;
+
+  async function play(choice) {
+    const resultDiv = document.getElementById("result");
+    resultDiv.textContent = "Waiting for the computer...";
+
+    try {
+      const response = await fetch("http://localhost:5000/play", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userChoice: choice })
+      });
+      const data = await response.json();
+
+      let message = `You chose <b>${data.userChoice}</b>, computer chose <b>${data.computerChoice}</b>.<br>`;
+
+      switch(data.result) {
+        case "win":
+          wins++;
+          message += `<span style="color: #00ff7f; font-weight: 700;">You Win! 🎉</span>`;
+          break;
+        case "lose":
+          losses++;
+          message += `<span style="color: #ff4c4c; font-weight: 700;">You Lose! 😢</span>`;
+          break;
+        case "draw":
+          draws++;
+          message += `<span style="color: #ffd166; font-weight: 700;">It's a Draw! 🤝</span>`;
+          break;
+      }
+
+      resultDiv.innerHTML = message;
+
+      document.getElementById("wins").textContent = wins;
+      document.getElementById("losses").textContent = losses;
+      document.getElementById("draws").textContent = draws;
+
+    } catch (error) {
+      resultDiv.textContent = "Oops! Something went wrong.";
+      console.error(error);
+    }
+  }
+</script>
+
+</body>
+</html>
